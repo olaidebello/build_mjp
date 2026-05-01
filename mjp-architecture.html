@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MJP Electrical — Data Architecture Blueprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0e0e0c;
+  --ink-2: #2a2a26;
+  --ink-3: #5c5c56;
+  --ink-4: #9a9a92;
+  --bg: #faf9f6;
+  --bg-2: #f2f0eb;
+  --bg-3: #e8e4db;
+  --gold: #b8912a;
+  --gold-l: #d4aa4a;
+  --gold-pale: #f5ecd4;
+  --red: #b83228;
+  --red-pale: #fdf0ee;
+  --green: #2a6640;
+  --green-pale: #eaf4ee;
+  --blue: #1e3c6e;
+  --blue-pale: #eaf0fa;
+  --amber: #9a5e14;
+  --amber-pale: #fdf3e4;
+  --border: rgba(14,14,12,0.10);
+  --border-2: rgba(14,14,12,0.06);
+  --r: 6px;
+  --r-lg: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-lg: 0 4px 24px rgba(0,0,0,0.10);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* HERO */
+.hero {
+  background: var(--ink);
+  padding: 64px 56px 56px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -120px; right: -80px;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  border: 1px solid rgba(184,145,42,0.12);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; left: 30%;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  border: 1px solid rgba(184,145,42,0.07);
+  pointer-events: none;
+}
+.hero-eye {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-l);
+  margin-bottom: 20px;
+  font-weight: 300;
+}
+.hero h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(38px, 5vw, 62px);
+  font-weight: 300;
+  line-height: 1.1;
+  color: #fff;
+  margin-bottom: 20px;
+  max-width: 680px;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--gold-l);
+}
+.hero-sub {
+  font-size: 15px;
+  color: rgba(255,255,255,0.55);
+  max-width: 520px;
+  line-height: 1.7;
+  font-weight: 300;
+  margin-bottom: 44px;
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 0;
+  width: fit-content;
+}
+.hero-stat {
+  padding: 0 40px 0 0;
+  border-right: 1px solid rgba(255,255,255,0.08);
+  margin-right: 40px;
+}
+.hero-stat:last-child { border-right: none; padding-right: 0; margin-right: 0; }
+.hero-stat-n {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.hero-stat-n.dn { color: #e07060; }
+.hero-stat-n.up { color: #7ec89a; }
+.hero-stat-n.gold { color: var(--gold-l); }
+.hero-stat-n.white { color: #fff; }
+.hero-stat-l {
+  font-size: 11px;
+  color: rgba(255,255,255,0.38);
+  letter-spacing: 0.04em;
+  font-weight: 300;
+}
+
+/* STICKY NAV */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(250,249,246,0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 56px;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+}
+.nav-link {
+  font-size: 13px;
+  color: var(--ink-3);
+  text-decoration: none;
+  padding: 16px 18px;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+}
+.nav-link:hover { color: var(--ink); }
+.nav-link.active { color: var(--ink); border-bottom-color: var(--gold); }
+
+/* MAIN CONTENT */
+.main { max-width: 1060px; margin: 0 auto; padding: 0 56px; }
+
+/* SECTIONS */
+.section { padding: 64px 0; border-bottom: 1px solid var(--border-2); }
+.section:last-child { border-bottom: none; }
+
+.sec-eye {
+  font-size: 11px;
+  letter-spacing: 0.20em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+  font-weight: 400;
+}
+.sec-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(28px, 3.5vw, 40px);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.sec-intro {
+  font-size: 15px;
+  color: var(--ink-3);
+  max-width: 620px;
+  line-height: 1.7;
+  margin-bottom: 40px;
+  font-weight: 300;
+}
+.divider {
+  width: 40px;
+  height: 2px;
+  background: var(--gold);
+  margin: 0 0 36px;
+}
+
+/* SYSTEM FLOW */
+.flow-wrap { overflow-x: auto; margin-bottom: 8px; }
+.flow-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 680px;
+  padding-bottom: 4px;
+}
+.sys-node {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 18px;
+  min-width: 130px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.22s;
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+  user-select: none;
+}
+.sys-node:hover {
+  border-color: var(--gold);
+  box-shadow: 0 4px 20px rgba(184,145,42,0.15);
+  transform: translateY(-2px);
+}
+.sys-node.active {
+  border-color: var(--gold);
+  background: var(--gold-pale);
+}
+.sys-node-icon { font-size: 20px; margin-bottom: 6px; }
+.sys-node-name { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 2px; }
+.sys-node-role { font-size: 11px; color: var(--ink-3); }
+.flow-arr {
+  font-size: 18px;
+  color: var(--gold);
+  padding: 0 8px;
+  flex-shrink: 0;
+}
+
+.node-panel {
+  display: none;
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--r-lg);
+  padding: 24px 28px;
+  margin-top: 16px;
+  animation: fadeUp 0.22s ease;
+}
+.node-panel.open { display: block; }
+.np-eye { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-l); margin-bottom: 8px; }
+.np-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 20px; color: #fff; margin-bottom: 10px; font-weight: 400; }
+.np-body { font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.7; margin-bottom: 10px; font-weight: 300; }
+.np-gap { font-size: 13px; color: #f0a090; background: rgba(176,50,40,0.20); border-left: 2px solid #e06050; padding: 10px 14px; border-radius: 0 4px 4px 0; margin-top: 10px; line-height: 1.6; }
+.click-hint { font-size: 12px; color: var(--ink-4); margin-bottom: 20px; font-style: italic; }
+
+/* GAP CARDS */
+.gap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.gap-card {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  transition: all 0.22s;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.gap-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.gap-head { padding: 14px 18px; background: var(--red-pale); border-bottom: 1px solid rgba(184,50,40,0.12); }
+.gap-head h4 { font-size: 14px; font-weight: 500; color: var(--red); }
+.gap-sev { display: inline-block; font-size: 10px; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 20px; background: rgba(184,50,40,0.12); color: var(--red); margin-top: 5px; font-weight: 500; }
+.gap-body { padding: 14px 18px; background: #fff; }
+.gap-rev { font-size: 13px; font-weight: 500; color: var(--green); margin-bottom: 8px; }
+.gap-body p { font-size: 13px; color: var(--ink-3); line-height: 1.6; margin-bottom: 10px; font-weight: 300; }
+.fix-pill { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 20px; background: var(--green-pale); color: var(--green); font-weight: 500; }
+
+/* REVENUE BARS */
+.rev-year-section { margin-bottom: 36px; }
+.rev-bars { display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+.rev-row { display: flex; align-items: center; gap: 14px; }
+.rev-lbl { font-size: 13px; color: var(--ink-3); min-width: 120px; text-align: right; font-weight: 300; }
+.rev-track { flex: 1; height: 36px; background: var(--bg-2); border-radius: var(--r); overflow: hidden; border: 1px solid var(--border-2); }
+.rev-fill { height: 100%; border-radius: var(--r); display: flex; align-items: center; padding-left: 12px; font-size: 12px; font-weight: 500; transition: width 1.2s cubic-bezier(0.16,1,0.3,1); }
+.bar-24 { background: var(--blue-pale); color: var(--blue); width: 0; }
+.bar-25 { background: var(--green-pale); color: var(--green); width: 0; }
+.bar-26 { background: var(--red-pale); color: var(--red); width: 0; }
+.bar-tgt { background: var(--gold-pale); color: var(--amber); width: 0; }
+.rev-val { font-size: 13px; font-weight: 500; color: var(--ink); min-width: 56px; }
+
+/* IMPACT TABLE */
+.imp-table { width: 100%; border-collapse: collapse; }
+.imp-table th { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-4); padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; font-weight: 400; }
+.imp-table td { padding: 16px 14px; border-bottom: 1px solid var(--border-2); vertical-align: top; font-size: 13px; color: var(--ink-3); line-height: 1.6; font-weight: 300; }
+.imp-table tr:hover td { background: var(--bg-2); }
+.imp-name { font-size: 14px; font-weight: 500; color: var(--ink); display: block; margin-bottom: 3px; }
+.imp-num { font-size: 22px; font-weight: 500; color: var(--green); font-family: 'Cormorant Garamond', Georgia, serif; }
+.imp-num.gold { color: var(--gold); }
+.total-row td { background: var(--ink); color: rgba(255,255,255,0.75); font-weight: 400; }
+.total-row .imp-name { color: #fff; font-size: 15px; }
+.total-row .imp-num { font-size: 28px; color: var(--gold-l); }
+
+/* PARTNER STEPS */
+.p-steps { position: relative; }
+.p-steps::before {
+  content: '';
+  position: absolute;
+  left: 18px; top: 36px; bottom: 36px;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--gold), var(--border));
+}
+.p-step { display: flex; gap: 20px; padding: 20px 0; cursor: pointer; }
+.p-step:hover .p-step-body { background: var(--bg-2); }
+.p-step-num {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 500;
+  flex-shrink: 0;
+  position: relative; z-index: 1;
+  transition: background 0.2s;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+.p-step:hover .p-step-num { background: var(--gold); }
+.p-step-body {
+  flex: 1;
+  border-radius: var(--r);
+  padding: 14px 18px;
+  transition: background 0.2s;
+}
+.p-step-title { font-size: 15px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+.p-step-sys { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 7px; }
+.p-step-desc { font-size: 13px; color: var(--ink-3); line-height: 1.6; font-weight: 300; }
+.p-step-gap {
+  display: none;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--red);
+  background: var(--red-pale);
+  border-left: 2px solid var(--red);
+  padding: 8px 12px;
+  border-radius: 0 4px 4px 0;
+  line-height: 1.6;
+}
+.p-step-gap.open { display: block; }
+
+/* PHASES */
+.phases { display: flex; flex-direction: column; gap: 12px; }
+.phase { border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow); }
+.phase-head {
+  padding: 14px 20px;
+  display: flex; align-items: center; gap: 14px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border-2);
+}
+.phase-n { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; }
+.phase-n.p1 { color: var(--red); }
+.phase-n.p2 { color: var(--amber); }
+.phase-n.p3 { color: var(--blue); }
+.phase-n.p4 { color: var(--green); }
+.phase-title { font-size: 15px; font-weight: 500; color: var(--ink); }
+.phase-wk { font-size: 12px; color: var(--ink-4); margin-left: auto; font-weight: 300; }
+.phase-body { padding: 14px 20px; background: #fff; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.phase-item {
+  font-size: 13px; color: var(--ink-3);
+  padding: 5px 0 5px 16px;
+  position: relative;
+  line-height: 1.55;
+  font-weight: 300;
+}
+.phase-item::before { content: '—'; position: absolute; left: 0; color: var(--gold); }
+
+/* VISION */
+.vision-card {
+  background: var(--ink);
+  border-radius: var(--r-lg);
+  padding: 48px 52px;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 40px;
+}
+.vision-card::before {
+  content: '\201C';
+  position: absolute;
+  top: -30px; left: 36px;
+  font-size: 220px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  color: rgba(184,145,42,0.10);
+  line-height: 1;
+  pointer-events: none;
+}
+.vision-text {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.88);
+  max-width: 740px;
+  position: relative; z-index: 1;
+}
+.vision-attr {
+  margin-top: 20px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-l);
+  position: relative; z-index: 1;
+}
+
+/* WINK GRID */
+.wink-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+.wink-card { background: #fff; border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 18px; box-shadow: var(--shadow); }
+.wink-lbl { font-size: 11px; letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-4); margin-bottom: 6px; font-weight: 400; }
+.wink-val { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px; font-weight: 500; line-height: 1; margin-bottom: 5px; }
+.wink-val.up { color: var(--green); }
+.wink-val.dn { color: var(--red); }
+.wink-val.gold { color: var(--gold); }
+.wink-sub { font-size: 12px; color: var(--ink-4); font-weight: 300; line-height: 1.5; }
+
+/* CLOSING ANCHOR */
+.anchor-card {
+  background: var(--gold-pale);
+  border: 1px solid rgba(184,145,42,0.20);
+  border-radius: var(--r-lg);
+  padding: 28px 32px;
+  margin-top: 36px;
+}
+.anchor-card p {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.55;
+}
+.anchor-attr { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); margin-top: 12px; font-weight: 400; }
+
+/* FOOTER */
+footer {
+  background: var(--ink);
+  color: rgba(255,255,255,0.30);
+  text-align: center;
+  padding: 28px 56px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  font-weight: 300;
+}
+footer span { color: var(--gold-l); }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .hero { padding: 40px 24px; }
+  .hero-stats { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .hero-stat { border-right: none; padding-right: 0; margin-right: 0; }
+  .nav { padding: 0 16px; }
+  .main { padding: 0 24px; }
+  .gap-grid { grid-template-columns: 1fr; }
+  .wink-grid { grid-template-columns: 1fr 1fr; }
+  .phase-body { grid-template-columns: 1fr; }
+  .vision-card { padding: 32px 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-eye">MJP Electrical · Bristol & Bath · Data Architecture Blueprint</div>
+  <h1>From five separate tools<br>to <em>one operational engine</em></h1>
+  <p class="hero-sub">A systems-level blueprint for completing the architecture Mark has designed, closing four critical gaps, and recovering £150k–£310k in year-one revenue — with a clear path from £1M to £2M+.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-n dn">£239k</div>
+      <div class="hero-stat-l">Jan–Apr 2026 revenue</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-n gold">£160k</div>
+      <div class="hero-stat-l">Gap vs same period 2025</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-n white">4 gaps</div>
+      <div class="hero-stat-l">Critical fixes identified</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-n up">£2M+</div>
+      <div class="hero-stat-l">Target annual run rate</div>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="#system" class="nav-link active">The system</a>
+  <a href="#gaps" class="nav-link">Four gaps</a>
+  <a href="#partners" class="nav-link">Partner flow</a>
+  <a href="#revenue" class="nav-link">Revenue impact</a>
+  <a href="#roadmap" class="nav-link">Roadmap</a>
+  <a href="#vision" class="nav-link">Working system</a>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- SECTION 1: SYSTEM -->
+<section class="section fade-in" id="system">
+  <div class="sec-eye">Stage 1 & 2 — Architecture</div>
+  <h2 class="sec-title">What an integrated system means for MJP</h2>
+  <p class="sec-intro">Each platform owns one domain. Data flows forward — never sideways, never manually. Click any node to see what it owns, what it outputs, and where it currently stands.</p>
+  <div class="divider"></div>
+  <p class="click-hint">↓ Click any platform node to expand its role and current status</p>
+
+  <div class="flow-wrap">
+    <div class="flow-row">
+      <div class="sys-node" onclick="toggleNode('ghl', this)" id="btn-ghl">
+        <div class="sys-node-icon">📡</div>
+        <div class="sys-node-name">GoHighLevel</div>
+        <div class="sys-node-role">Marketing & comms</div>
+      </div>
+      <div class="flow-arr">→</div>
+      <div class="sys-node" onclick="toggleNode('sm8', this)" id="btn-sm8">
+        <div class="sys-node-icon">⚙️</div>
+        <div class="sys-node-name">ServiceM8</div>
+        <div class="sys-node-role">Operations hub</div>
+      </div>
+      <div class="flow-arr">→</div>
+      <div class="sys-node" onclick="toggleNode('burdi', this)" id="btn-burdi">
+        <div class="sys-node-icon">📦</div>
+        <div class="sys-node-name">Burdi</div>
+        <div class="sys-node-role">Materials & suppliers</div>
+      </div>
+      <div class="flow-arr">→</div>
+      <div class="sys-node" onclick="toggleNode('xero', this)" id="btn-xero">
+        <div class="sys-node-icon">📋</div>
+        <div class="sys-node-name">Xero</div>
+        <div class="sys-node-role">Compliance ledger</div>
+      </div>
+      <div class="flow-arr">→</div>
+      <div class="sys-node" onclick="toggleNode('wink', this)" id="btn-wink">
+        <div class="sys-node-icon">📊</div>
+        <div class="sys-node-name">Wink</div>
+        <div class="sys-node-role">Reporting truth</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="np-ghl" class="node-panel">
+    <div class="np-eye">GoHighLevel — Marketing Engine</div>
+    <div class="np-title">Owns: Leads · Nurture · Comms · Routing · Reputation</div>
+    <div class="np-body">Every customer enquiry enters here. GHL qualifies the lead and routes it through one of three pathways — Urgent fires immediately to SM8, Core Fixed-Price routes direct, VIP books a consultation first. GHL also owns post-job review requests and the unconverted quote follow-up sequence. It does not touch operations, invoicing, or reporting.</div>
+    <div class="np-gap">⚠ Current gap: The GHL → SM8 Make automation is partially built or failing silently. Manual intervention is filling the gap between lead qualification and job card creation. This is the first and highest-priority fix — every failed handoff is a potential lost job.</div>
+  </div>
+  <div id="np-sm8" class="node-panel">
+    <div class="np-eye">ServiceM8 — Operational Core</div>
+    <div class="np-title">Owns: Jobs · Scheduling · QM · Quotes · Invoices · Time logs</div>
+    <div class="np-body">Every job card lives here from creation to completion. Partners receive jobs, complete QM checklists, raise quotes, invoice onsite, and log time. Scheduling — diary management, capacity rules, engineer allocation — should be fully controlled from SM8 by the office, not by engineers in the field.</div>
+    <div class="np-gap">⚠ Current gap: Scheduling rules and job-type blocking are not configured in SM8. Engineers are self-scheduling, creating white space, uneven utilisation, and no office visibility of real-time diary capacity.</div>
+  </div>
+  <div id="np-burdi" class="node-panel">
+    <div class="np-eye">Burdi — Materials & Supplier Engine</div>
+    <div class="np-title">Owns: POs · Supplier invoices · Partner materials accounts · Cost allocation</div>
+    <div class="np-body">Every material purchase flows through Burdi. Partners raise POs with their Partner Order Code and SM8 job number. Burdi matches the supplier invoice to the PO, allocates cost to the correct job and partner, then pushes the bill to Xero and cost data to Wink automatically.</div>
+    <div class="np-gap">⚠ Current gap: Missing job numbers on POs break the Burdi → Xero → Wink cost flow entirely. Job profitability in Wink becomes inaccurate. The Red Flag Report must be live and actioned daily to catch non-compliance.</div>
+  </div>
+  <div id="np-xero" class="node-panel">
+    <div class="np-eye">Xero — Compliance Only</div>
+    <div class="np-title">Owns: VAT · CIS · Payroll · Bank reconciliation · Statutory accounts</div>
+    <div class="np-body">Xero receives from SM8 (invoices), Burdi (bills), Dext (expenses), and Monzo (bank). It processes CIS, handles VAT, and produces statutory accounts. It does not produce business intelligence — that is Wink's job. Keeping Xero as a compliance-only ledger is architecturally correct and must remain so.</div>
+  </div>
+  <div id="np-wink" class="node-panel">
+    <div class="np-eye">Wink — Single Reporting Truth</div>
+    <div class="np-title">Owns: All KPIs · Partner P&L · Job profitability · Marketing attribution</div>
+    <div class="np-body">Wink is the CEO dashboard. It pulls from every system and produces sales KPIs, partner leaderboards, financial P&L, category profitability, marketing ROI, and the Red Flag Report. When fully live, Mark sees profit on every job, which partners are performing, and which lead sources convert — in real time, without a spreadsheet.</div>
+    <div class="np-gap">⚠ Critical finding: Wink is showing no live data across all integrations. The data pipelines from GHL, SM8, Burdi, and Xero are not flowing correctly. The reporting layer exists but the pipes have not been built. This is the sprint's core deliverable — you cannot manage what you cannot measure.</div>
+  </div>
+</section>
+
+<!-- SECTION 2: GAPS -->
+<section class="section fade-in" id="gaps">
+  <div class="sec-eye">Current State Assessment</div>
+  <h2 class="sec-title">Four gaps between design and reality</h2>
+  <p class="sec-intro">The architecture is sound. The distance between the documented design and a fully working system is where the £160k revenue shortfall is happening right now — not in the market, in the system.</p>
+  <div class="divider"></div>
+
+  <div class="gap-grid">
+    <div class="gap-card">
+      <div class="gap-head">
+        <h4>Gap 1 — GHL → SM8 handoff broken</h4>
+        <div><span class="gap-sev">High severity · Direct revenue loss</span></div>
+      </div>
+      <div class="gap-body">
+        <div class="gap-rev">↑ £54,000+ per year recoverable</div>
+        <p>The Make automation connecting GHL lead qualification to SM8 job card creation is partially built or failing silently. Every failed handoff is a lead that depends on someone manually catching it — and many are being lost entirely.</p>
+        <span class="fix-pill">Make rebuild · Full field mapping · Slack error alerts</span>
+      </div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-head">
+        <h4>Gap 2 — Quote conversion dead zone</h4>
+        <div><span class="gap-sev">High severity · Direct revenue loss</span></div>
+      </div>
+      <div class="gap-body">
+        <div class="gap-rev">↑ £100,000+ per year recoverable</div>
+        <p>No automated follow-up exists for unconverted quotes. Quotes not closed onsite enter a dead zone — no SMS, no email, no systematic chase. Revenue leaks silently from every single unconverted quote across the partner network.</p>
+        <span class="fix-pill">GHL automation · SM8 webhook · Wink conversion tracking</span>
+      </div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-head">
+        <h4>Gap 3 — Engineer-led scheduling</h4>
+        <div><span class="gap-sev">High severity · Direct revenue loss</span></div>
+      </div>
+      <div class="gap-body">
+        <div class="gap-rev">↑ £156,000+ per year recoverable</div>
+        <p>Scheduling has no stage in the architecture documents. Engineers are self-scheduling — creating white space, uneven utilisation, and no office visibility of diary capacity. The office cannot manage what it cannot see.</p>
+        <span class="fix-pill">SM8 capacity rules · Diary ownership → office · Wink utilisation</span>
+      </div>
+    </div>
+    <div class="gap-card">
+      <div class="gap-head">
+        <h4>Gap 4 — Wink has no live data</h4>
+        <div><span class="gap-sev">High severity · Multiplier on all other gaps</span></div>
+      </div>
+      <div class="gap-body">
+        <div class="gap-rev">Decisions currently made without intelligence</div>
+        <p>Wink is showing no data across all integrations. The reporting layer exists but the data pipelines from all four systems are not flowing into it. Every decision about the business is being made without the intelligence the system was designed to provide.</p>
+        <span class="fix-pill">Build pipelines · Validate feeds · Activate Red Flag Report</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: PARTNER FLOW -->
+<section class="section fade-in" id="partners">
+  <div class="sec-eye">Stage 4 — Partner Workflow</div>
+  <h2 class="sec-title">How partners connect to the system</h2>
+  <p class="sec-intro">Partners are revenue generators, compliance owners, and data contributors. Every step either feeds the system cleanly or creates a gap. Click each step to reveal the current issue underneath it.</p>
+  <div class="divider"></div>
+
+  <div class="p-steps">
+    <div class="p-step" onclick="toggleStep(this)">
+      <div class="p-step-num">1</div>
+      <div class="p-step-body">
+        <div class="p-step-title">Job received from SM8</div>
+        <div class="p-step-sys">ServiceM8</div>
+        <div class="p-step-desc">Partner receives a fully scoped job card — location, category, customer details, scope of work. Office controls dispatch. Partner does not self-allocate.</div>
+        <div class="p-step-gap">Gap: Engineers currently self-schedule. Job cards may lack full scope if GHL→SM8 handoff is incomplete. Office has no real-time visibility of what has been dispatched or what is outstanding.</div>
+      </div>
+    </div>
+    <div class="p-step" onclick="toggleStep(this)">
+      <div class="p-step-num">2</div>
+      <div class="p-step-body">
+        <div class="p-step-title">QM checklist completed onsite</div>
+        <div class="p-step-sys">ServiceM8</div>
+        <div class="p-step-desc">Partner completes QM checklist — photos, test sheets (EICR/SICR/CU/EV), risk notes, category-specific tasks. Office reviews before job closes.</div>
+        <div class="p-step-gap">Gap: QM compliance varies by partner with no systematic enforcement. Wink compliance scoring is not yet active. Non-compliance is invisible until it becomes a customer complaint.</div>
+      </div>
+    </div>
+    <div class="p-step" onclick="toggleStep(this)">
+      <div class="p-step-num">3</div>
+      <div class="p-step-body">
+        <div class="p-step-title">Materials purchased via Burdi</div>
+        <div class="p-step-sys">Burdi</div>
+        <div class="p-step-desc">Partner raises PO in Burdi using Partner Order Code and SM8 job number. Burdi matches supplier invoice to PO and allocates cost to job automatically.</div>
+        <div class="p-step-gap">Gap: Missing job numbers on POs break the entire cost flow to Xero and Wink. This is the single biggest financial integrity risk in the system. The Red Flag Report must be actioned daily.</div>
+      </div>
+    </div>
+    <div class="p-step" onclick="toggleStep(this)">
+      <div class="p-step-num">4</div>
+      <div class="p-step-body">
+        <div class="p-step-title">Quote raised and conversion attempted</div>
+        <div class="p-step-sys">ServiceM8 + GoHighLevel</div>
+        <div class="p-step-desc">Partner raises quote in SM8 and seeks onsite approval. If not approved, SM8 triggers GHL follow-up sequence at 24h, 48h, and 5 days automatically.</div>
+        <div class="p-step-gap">Gap: The GHL follow-up sequence does not exist. Unconverted quotes enter a dead zone. This is the highest single revenue impact gap in the entire system — estimated £100k+ per year leaking from existing pipeline.</div>
+      </div>
+    </div>
+    <div class="p-step" onclick="toggleStep(this)">
+      <div class="p-step-num">5</div>
+      <div class="p-step-body">
+        <div class="p-step-title">Invoice raised and payment taken</div>
+        <div class="p-step-sys">ServiceM8 → Xero</div>
+        <div class="p-step-desc">Partner invoices onsite through SM8 including labour, materials, and MJP margins. Takes payment. Invoice auto-syncs to Xero overnight for VAT and CIS processing.</div>
+        <div class="p-step-gap">Gap: If partners are not invoicing consistently through SM8, the Xero sync breaks and Wink payment data becomes unreliable. Enforcement through onboarding and weekly coaching is essential.</div>
+      </div>
+    </div>
+    <div class="p-step" onclick="toggleStep(this)">
+      <div class="p-step-num">6</div>
+      <div class="p-step-body">
+        <div class="p-step-title">Review request fired to customer</div>
+        <div class="p-step-sys">ServiceM8 → GoHighLevel</div>
+        <div class="p-step-desc">SM8 job completion triggers GHL to fire a review request SMS and email to the customer. 500+ five-star reviews is one of MJP's most valuable commercial assets.</div>
+        <div class="p-step-gap">Gap: Review requests depend on SM8 job completion triggering GHL reliably. Any failure in this webhook means completed jobs don't generate review requests — and MJP's review pipeline stalls.</div>
+      </div>
+    </div>
+    <div class="p-step" onclick="toggleStep(this)">
+      <div class="p-step-num">7</div>
+      <div class="p-step-body">
+        <div class="p-step-title">Partner earnings calculated in Wink</div>
+        <div class="p-step-sys">Wink</div>
+        <div class="p-step-desc">Wink calculates full partner P&L: points earnings (£20–£22/point by tier), 10% quote commission, 10% materials margin share, and monthly CIS calculation with net payout.</div>
+        <div class="p-step-gap">Gap: Earnings accuracy depends entirely on SM8, Burdi, and Xero all being clean upstream. Any gap in those systems creates earnings discrepancies that erode partner trust and retention.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: REVENUE -->
+<section class="section fade-in" id="revenue">
+  <div class="sec-eye">Financial Case</div>
+  <h2 class="sec-title">The revenue case for fixing the system</h2>
+  <p class="sec-intro">The £160k gap against last year is not a market problem. It is a systems problem with a defined fix. Every figure below is conservative and based on MJP's documented architecture and field service benchmarks.</p>
+  <div class="divider"></div>
+
+  <div class="rev-year-section">
+    <div class="sec-eye" style="margin-bottom:12px">Jan – April performance, year on year</div>
+    <div class="rev-bars" id="rev-bars">
+      <div class="rev-row">
+        <div class="rev-lbl">Jan–Apr 2024</div>
+        <div class="rev-track"><div class="rev-fill bar-24" data-w="84">£338,045</div></div>
+        <div class="rev-val">£338k</div>
+      </div>
+      <div class="rev-row">
+        <div class="rev-lbl">Jan–Apr 2025</div>
+        <div class="rev-track"><div class="rev-fill bar-25" data-w="100">£400,000+</div></div>
+        <div class="rev-val">£400k+</div>
+      </div>
+      <div class="rev-row">
+        <div class="rev-lbl">Jan–Apr 2026</div>
+        <div class="rev-track"><div class="rev-fill bar-26" data-w="60">£239,000+</div></div>
+        <div class="rev-val">£239k</div>
+      </div>
+      <div class="rev-row">
+        <div class="rev-lbl">2026 target (full yr)</div>
+        <div class="rev-track"><div class="rev-fill bar-tgt" data-w="100">£2,000,000+</div></div>
+        <div class="rev-val">£2M+</div>
+      </div>
+    </div>
+  </div>
+
+  <table class="imp-table">
+    <thead>
+      <tr>
+        <th>Fix</th>
+        <th>Revenue mechanism</th>
+        <th>Annual impact</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="imp-name">GHL → SM8 handoff rebuild</span>Closing the lead-to-job gap</td>
+        <td>3 recovered leads per week at £350 average job value. Even partial recovery of failed Make handoffs generates immediate additional revenue from existing enquiry volume.</td>
+        <td><div class="imp-num">£54k+</div></td>
+      </tr>
+      <tr>
+        <td><span class="imp-name">Quote conversion follow-up</span>Automating the unconverted chase</td>
+        <td>Moving conversion from 50% to 65% on 50 weekly quotes across the partner network = 7–8 additional completed jobs per week from existing pipeline. No new marketing required.</td>
+        <td><div class="imp-num">£100k+</div></td>
+      </tr>
+      <tr>
+        <td><span class="imp-name">Scheduling rules & utilisation</span>Office-controlled diary management</td>
+        <td>One additional completed job per engineer per week across 10 partners at £300 average job value = 520 additional jobs per year without adding a single new lead.</td>
+        <td><div class="imp-num">£156k+</div></td>
+      </tr>
+      <tr>
+        <td><span class="imp-name">Wink live reporting</span>Data-driven decisions on every pound</td>
+        <td>Redirecting marketing to highest-margin categories, replacing underperforming partners based on real P&L data, and optimising billboard and ad spend based on attribution. Compounds all other improvements.</td>
+        <td><div class="imp-num gold">Multiplier</div></td>
+      </tr>
+      <tr class="total-row">
+        <td><span class="imp-name">Total conservative estimate</span>Year 1, conservative basis</td>
+        <td style="color:rgba(255,255,255,0.55); font-weight:300;">Revenue already in MJP's pipeline that the current system is losing. Not new growth — recovered revenue. The sprint pays for itself in the first month.</td>
+        <td><div class="imp-num">£150k–£310k</div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="anchor-card" style="margin-top:24px;">
+    <p>"Every month the system gaps remain open is a month of recoverable revenue that doesn't come back. The £160k Jan–Apr variance is not a market problem. It is a systems problem with a defined fix."</p>
+    <div class="anchor-attr">Sprint investment: £5,000 · Payback period: weeks, not months</div>
+  </div>
+</section>
+
+<!-- SECTION 5: ROADMAP -->
+<section class="section fade-in" id="roadmap">
+  <div class="sec-eye">Sprint Plan</div>
+  <h2 class="sec-title">Four phases. Six weeks. One working system.</h2>
+  <p class="sec-intro">Fixes are sequenced by revenue impact and dependency. Phase 1 must be stable before Phase 2 begins. Wink comes last because it is only as good as the data flowing into it from the four upstream systems.</p>
+  <div class="divider"></div>
+
+  <div class="phases">
+    <div class="phase">
+      <div class="phase-head">
+        <div class="phase-n p1">Phase 1</div>
+        <div class="phase-title">Foundation — close the critical handoff</div>
+        <div class="phase-wk">Weeks 1–2</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-item">Audit Make execution history — count and categorise all GHL→SM8 failures</div>
+        <div class="phase-item">Rebuild Make scenario — full field mapping for all three pathways</div>
+        <div class="phase-item">Implement error handling — failed job cards trigger Slack alert instantly</div>
+        <div class="phase-item">Standardise GHL tag taxonomy and field names across all workflows</div>
+        <div class="phase-item">Merge duplicate contacts and enforce entry rules going forward</div>
+        <div class="phase-item">Implement call tracking numbers — website, billboard, referral, Google profile</div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-head">
+        <div class="phase-n p2">Phase 2</div>
+        <div class="phase-title">Operations — fix scheduling and quote conversion</div>
+        <div class="phase-wk">Weeks 3–4</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-item">Configure SM8 scheduling rules — job-type blocking, capacity limits, zones</div>
+        <div class="phase-item">Transfer diary ownership from engineers to office — establish protocol</div>
+        <div class="phase-item">Build SM8 webhook for unconverted quote status → GHL follow-up</div>
+        <div class="phase-item">Activate GHL sequence: 24h SMS, 48h email, 5-day final follow-up</div>
+        <div class="phase-item">Activate SM8 → GHL job completion trigger for review requests</div>
+        <div class="phase-item">Enforce Burdi job number compliance — activate Red Flag Report daily</div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-head">
+        <div class="phase-n p3">Phase 3</div>
+        <div class="phase-title">Intelligence — make Wink work</div>
+        <div class="phase-wk">Weeks 5–6</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-item">Validate all four Wink data feeds — GHL, SM8, Burdi, Xero</div>
+        <div class="phase-item">Build and activate partner P&L dashboard with earnings leaderboard</div>
+        <div class="phase-item">Activate utilisation dashboard — engineer performance by week and category</div>
+        <div class="phase-item">Activate Red Flag Report — daily exception alerts to ops manager</div>
+        <div class="phase-item">Implement UTM capture across all GHL forms and landing pages</div>
+        <div class="phase-item">Produce first live baseline Wink report — revenue, utilisation, conversion</div>
+      </div>
+    </div>
+    <div class="phase">
+      <div class="phase-head">
+        <div class="phase-n p4">Phase 4</div>
+        <div class="phase-title">Ongoing — own and optimise the system</div>
+        <div class="phase-wk">Ongoing</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-item">Weekly Wink review — utilisation, conversion, partner performance</div>
+        <div class="phase-item">Monthly partner P&L coaching using Wink leaderboard data</div>
+        <div class="phase-item">Partner onboarding system — training videos, first-job walkthrough</div>
+        <div class="phase-item">Quarterly system audit against the data architecture document</div>
+        <div class="phase-item">Marketing ROI review — lead source performance, billboard attribution</div>
+        <div class="phase-item">Continuous optimisation of Make scenarios and GHL automations</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: VISION -->
+<section class="section fade-in" id="vision">
+  <div class="sec-eye">What Success Looks Like</div>
+  <h2 class="sec-title">A fully working system at MJP</h2>
+  <p class="sec-intro">This is what day-to-day operations look like when all five systems are live, connected, and running under one coordinated engine. What Mark designed — completed and owned.</p>
+  <div class="divider"></div>
+
+  <div class="vision-card">
+    <div class="vision-text">"A customer calls at 7pm with an electrical fault. GHL qualifies it as Pathway 1 — Urgent. An SM8 job card is created automatically. The nearest available partner is dispatched based on diary rules — not a phone call, not a text chain. They arrive, complete the QM checklist, raise the invoice onsite, take payment through SM8. Burdi captures the materials cost against the job number. Xero syncs the invoice overnight. By the next morning Wink shows the job revenue, the materials margin, the partner's earnings, and the CIS liability — without a single person manually touching a spreadsheet."</div>
+    <div class="vision-attr">The system you designed — completed and owned.</div>
+  </div>
+
+  <div class="sec-eye" style="margin-bottom:14px">What Mark sees in Wink every morning — after the sprint</div>
+  <div class="wink-grid">
+    <div class="wink-card">
+      <div class="wink-lbl">Weekly revenue</div>
+      <div class="wink-val up">£38,400</div>
+      <div class="wink-sub">+12% vs last week · 96 jobs completed</div>
+    </div>
+    <div class="wink-card">
+      <div class="wink-lbl">Quote conversion rate</div>
+      <div class="wink-val up">67%</div>
+      <div class="wink-sub">Up from 50% · 34 quotes converted this week</div>
+    </div>
+    <div class="wink-card">
+      <div class="wink-lbl">Engineer utilisation</div>
+      <div class="wink-val up">84%</div>
+      <div class="wink-sub">White space reduced · 2 engineers at capacity</div>
+    </div>
+    <div class="wink-card">
+      <div class="wink-lbl">Red flag exceptions</div>
+      <div class="wink-val dn">3</div>
+      <div class="wink-sub">2 missing PO numbers · 1 unmatched invoice</div>
+    </div>
+    <div class="wink-card">
+      <div class="wink-lbl">Top partner this week</div>
+      <div class="wink-val gold" style="font-size:20px; font-family:'DM Sans'">Partner A</div>
+      <div class="wink-sub">£4,200 revenue · 78% conversion · 12 jobs</div>
+    </div>
+    <div class="wink-card">
+      <div class="wink-lbl">Billboard ROI</div>
+      <div class="wink-val up">£8.40</div>
+      <div class="wink-sub">Revenue per £1 ad spend · 24 attributed leads</div>
+    </div>
+  </div>
+
+  <div class="anchor-card">
+    <p>"You built the right system. Nobody built the pipes. That is what we are here to fix."</p>
+    <div class="anchor-attr">Prepared by Olaide Bello for MJP Electrical · 2026</div>
+  </div>
+</section>
+
+</div><!-- /main -->
+
+<footer>
+  Prepared by <span>Olaide Bello</span> for <span>MJP Electrical</span> · Bristol & Bath · Data Architecture Sprint · 2026
+</footer>
+
+<script>
+// Node toggle
+const nodeIds = ['ghl','sm8','burdi','xero','wink'];
+function toggleNode(id, btn) {
+  const panel = document.getElementById('np-' + id);
+  const isOpen = panel.classList.contains('open');
+  nodeIds.forEach(n => {
+    document.getElementById('np-' + n).classList.remove('open');
+    document.getElementById('btn-' + n).classList.remove('active');
+  });
+  if (!isOpen) {
+    panel.classList.add('open');
+    btn.classList.add('active');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+// Partner step toggle
+function toggleStep(el) {
+  const gap = el.querySelector('.p-step-gap');
+  gap.classList.toggle('open');
+}
+
+// Nav active state on scroll
+const sections = ['system','gaps','partners','revenue','roadmap','vision'];
+const navLinks = document.querySelectorAll('.nav-link');
+function updateNav() {
+  let current = '';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 100) current = id;
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+  });
+}
+window.addEventListener('scroll', updateNav);
+
+// Smooth nav click
+navLinks.forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// Fade in on scroll
+const fadeEls = document.querySelectorAll('.fade-in');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+fadeEls.forEach(el => observer.observe(el));
+
+// Animate revenue bars when visible
+const barObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.rev-fill').forEach(bar => {
+        const w = bar.getAttribute('data-w');
+        setTimeout(() => { bar.style.width = w + '%'; }, 200);
+      });
+      barObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+const barsEl = document.getElementById('rev-bars');
+if (barsEl) barObserver.observe(barsEl);
+</script>
+</body>
+</html>
